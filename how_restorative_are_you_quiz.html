@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Restorative Are You? — Casting Circles LLC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Livvic:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Livvic', -apple-system, BlinkMacSystemFont, sans-serif; background: #f4fafa; color: #1a1a2e; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .wrap { width: 100%; max-width: 660px; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* INTRO */
+  .intro-card { background: white; border-radius: 16px; border: 1px solid #e8e4f0; padding: 2.5rem 2rem; }
+  .cc-logo { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: #03989e; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .intro-card h1 { font-size: 28px; font-weight: 600; color: #1a1a2e !important; line-height: 1.3; margin-bottom: 0.75rem; }
+  .intro-card p { font-size: 15px; color: #5a5a72; line-height: 1.7; margin-bottom: 1.5rem; }
+  .intro-meta { display: flex; gap: 1.5rem; margin-bottom: 2rem; }
+  .meta-item { font-size: 13px; color: #03989e; font-weight: 500; }
+  .meta-item span { color: #5a5a72; font-weight: 400; }
+  .btn-start { width: 100%; padding: 14px; background: #03989e; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-start:hover { background: #027a7f; }
+
+  /* QUIZ */
+  .quiz-card { background: white; border-radius: 16px; border: 1px solid #e8e4f0; padding: 2rem; }
+  .prog-bar-wrap { margin-bottom: 1.75rem; }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: #8a8a9a; margin-bottom: 6px; }
+  .prog-track { height: 5px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #03989e; border-radius: 3px; transition: width 0.35s ease; }
+  .sec-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; background: #e6f7f7; color: #03989e; margin-bottom: 0.75rem; }
+  .q-text { font-size: 17px; font-weight: 500; color: #1a1a2e; line-height: 1.5; margin-bottom: 1.25rem; }
+  .opts { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.75rem; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1.5px solid #e8e4f0; border-radius: 10px; cursor: pointer; transition: all 0.15s; background: white; }
+  .opt:hover { border-color: #03989e; background: #f0fafa; }
+  .opt.sel { border-color: #03989e; background: #e6f7f7; }
+  .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #ccc; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .opt.sel .radio { background: #03989e; border-color: #03989e; }
+  .radio-dot { width: 8px; height: 8px; border-radius: 50%; background: white; display: none; }
+  .opt.sel .radio-dot { display: block; }
+  .opt-text { font-size: 14px; color: #2a2a3e; line-height: 1.5; }
+  .nav { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-back { padding: 10px 20px; border: 1.5px solid #e0dcea; border-radius: 8px; background: white; color: #5a5a72; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .btn-back:hover { background: #f5f3fa; }
+  .btn-back:disabled { opacity: 0.35; cursor: default; }
+  .btn-next { padding: 10px 24px; border: none; border-radius: 8px; background: #03989e; color: white; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-next:hover { background: #027a7f; }
+  .btn-next:disabled { opacity: 0.35; cursor: default; }
+
+  /* EMAIL GATE */
+  .gate-card { background: white; border-radius: 16px; border: 1px solid #e8e4f0; padding: 2.5rem 2rem; text-align: center; }
+  .gate-icon { width: 56px; height: 56px; border-radius: 50%; background: #e6f7f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
+  .gate-icon svg { width: 24px; height: 24px; }
+  .gate-card h2 { font-size: 22px; font-weight: 600; color: #1a1a2e; margin-bottom: 0.5rem; }
+  .gate-card p { font-size: 14px; color: #5a5a72; line-height: 1.6; margin-bottom: 1.75rem; max-width: 440px; margin-left: auto; margin-right: auto; }
+  .gate-form { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: 0 auto; }
+  .gate-input { padding: 12px 14px; border: 1.5px solid #e0dcea; border-radius: 10px; font-size: 15px; color: #1a1a2e; outline: none; transition: border-color 0.15s; }
+  .gate-input:focus { border-color: #03989e; }
+  .gate-input::placeholder { color: #aaa; }
+  .btn-gate { padding: 13px; background: #03989e; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-gate:hover { background: #027a7f; }
+  .btn-gate:disabled { opacity: 0.5; cursor: default; }
+  .gate-skip { margin-top: 0.75rem; font-size: 12px; color: #aaa; cursor: pointer; text-decoration: underline; background: none; border: none; }
+  .gate-skip:hover { color: #03989e; }
+  .gate-error { font-size: 13px; color: #c0392b; text-align: center; }
+  .gate-privacy { font-size: 11px; color: #aaa; margin-top: 0.5rem; }
+
+  /* RESULTS */
+  .res-card { background: white; border-radius: 16px; border: 1px solid #e8e4f0; padding: 2rem; }
+  .res-badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 1rem; }
+  .res-title { font-size: 24px; font-weight: 600; color: #1a1a2e; margin-bottom: 0.5rem; }
+  .res-sub { font-size: 15px; color: #5a5a72; line-height: 1.7; margin-bottom: 1.5rem; }
+  .score-wrap { margin-bottom: 1.5rem; }
+  .score-meta { display: flex; justify-content: space-between; font-size: 12px; color: #8a8a9a; margin-bottom: 8px; }
+  .score-track { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 5px; transition: width 1.2s ease; }
+  .divider { height: 1px; background: #f0edf6; margin: 1.5rem 0; }
+  .res-body h3 { font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 1.25rem 0 0.4rem; }
+  .res-body p { font-size: 14px; color: #3a3a4e; line-height: 1.7; }
+  .dim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 1.5rem 0; }
+  .dim-card { background: #f4fafa; border-radius: 10px; padding: 12px; border: 1px solid #e6f7f7; }
+  .dim-label { font-size: 11px; color: #8a8a9a; margin-bottom: 4px; line-height: 1.3; }
+  .dim-val { font-size: 20px; font-weight: 600; color: #03989e; }
+  .invite-box { background: linear-gradient(135deg, #e6f7f7 0%, #cdf0f1 100%); border-radius: 14px; padding: 1.5rem; margin-top: 1.5rem; border: 1px solid #9dd8db; }
+  .invite-box h3 { font-size: 16px; font-weight: 600; color: #015f63; margin-bottom: 0.5rem; }
+  .invite-box p { font-size: 14px; color: #016b70; line-height: 1.6; margin-bottom: 1rem; }
+  .invite-box .date-pill { display: inline-block; background: white; border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: #03989e; border: 1px solid #9dd8db; margin-bottom: 1rem; }
+  .btn-register { display: block; width: 100%; padding: 13px; background: #03989e; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; transition: background 0.15s; }
+  .btn-register:hover { background: #027a7f; }
+  .btn-retake { margin-top: 0.5rem; width: 100%; padding: 10px; border: 1.5px solid #e0dcea; border-radius: 8px; background: white; color: #5a5a72; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .btn-retake:hover { background: #f5f3fa; }
+  .btn-download { margin-top: 1rem; width: 100%; padding: 11px; border: 1.5px solid #03989e; border-radius: 8px; background: white; color: #03989e; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-download:hover { background: #e6f7f7; }
+
+  /* ANIM */
+  .fade-in { animation: fi 0.3s ease; }
+  @keyframes fi { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 480px) {
+    body { padding: 1rem 0.75rem; }
+    .intro-card, .quiz-card, .gate-card, .res-card { padding: 1.5rem 1.25rem; }
+    .intro-card h1 { font-size: 22px; }
+    .intro-meta { flex-direction: column; gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO PANEL -->
+  <div class="panel active" id="panel-intro">
+    <div class="intro-card fade-in">
+      <div class="cc-logo">Casting Circles LLC</div>
+      <h1>How restorative are you?</h1>
+      <p>A self-assessment drawing on your individual practice, communication habits, and the culture of the communities you're part of. No right answers — only useful ones.</p>
+      <div class="intro-meta">
+        <div class="meta-item">20 questions <span>· ~5 minutes</span></div>
+        <div class="meta-item">8 dimensions <span>of restorative practice</span></div>
+        <div class="meta-item">Free <span>· No login required</span></div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">Begin the assessment →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ PANEL -->
+  <div class="panel" id="panel-quiz">
+    <div class="quiz-card">
+      <div class="prog-bar-wrap">
+        <div class="prog-meta">
+          <span id="prog-label">Question 1 of 20</span>
+          <span id="prog-pct">0%</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div id="q-area"></div>
+      <div class="nav">
+        <button class="btn-back" id="btn-back" onclick="go(-1)" disabled>← Back</button>
+        <button class="btn-next" id="btn-next" onclick="go(1)" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL GATE PANEL -->
+  <div class="panel" id="panel-gate">
+    <div class="gate-card fade-in">
+      <div class="gate-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#03989e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+      </div>
+      <h2>Your results are ready.</h2>
+      <p>Enter your name and email to see your restorative score, dimension breakdown, and personalized growth edge. I'll also send you a copy to reference later.</p>
+      <div class="gate-form">
+        <input class="gate-input" type="text" id="gate-name" placeholder="Your first name" autocomplete="given-name" />
+        <input class="gate-input" type="email" id="gate-email" placeholder="Your email address" autocomplete="email" />
+        <div class="gate-error" id="gate-error"></div>
+        <button class="btn-gate" id="btn-gate" onclick="submitGate()">See my results →</button>
+        <p class="gate-privacy">No spam, ever. Unsubscribe anytime. Your results are calculated and shown immediately.</p>
+      </div>
+      <button class="gate-skip" onclick="skipGate()">Skip — just show me my results</button>
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="panel" id="panel-results">
+    <div class="res-card fade-in">
+      <span class="res-badge" id="res-badge"></span>
+      <p class="res-sub" id="res-desc"></p>
+      <div class="score-wrap">
+        <div class="score-meta"><span>Your restorative score</span><span id="res-pct-label"></span></div>
+        <div class="score-track"><div class="score-fill" id="res-bar" style="width:0%"></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="res-body">
+        <h3>Your growing edge</h3>
+        <p id="res-edge"></p>
+        <h3>Where to focus next</h3>
+        <p id="res-next"></p>
+      </div>
+      <div class="dim-grid" id="dim-grid"></div>
+      <div class="invite-box">
+        <h3>Ready to go deeper?</h3>
+        <p>The Introduction to Restorative Justice Practices workshop is a full-day, CEU-eligible training that gives you the language, tools, and lived practice to move from instinct to skill — whether you're working with students, colleagues, or entire organizations.</p>
+        <div class="date-pill">Next session: June 20, 2026</div>
+        <a class="btn-register" href="https://castingcircles.com/RJP" target="_blank" rel="noopener">Learn more and register →</a>
+      </div>
+      <button class="btn-download" onclick="downloadResults()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download my results
+      </button>
+      <button class="btn-retake" onclick="retake()">Retake the quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const MAILERLITE_API_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiZTE1ZDEwYTIxNjg3MGI5NWIyNjAzZTM5ZjNkMzBiYzA2MzYwODcxNjYyMzMzMTRjYTRkNjRlNDhkM2FkZjc2MDM4NTIwNDgzNmMxNjQ0YzAiLCJpYXQiOjE3NzgxMTUzMzUuOTk0OTU0LCJuYmYiOjE3NzgxMTUzMzUuOTk0OTU2LCJleHAiOjQ5MzM3ODg5MzUuOTg4MDEsInN1YiI6IjIyNTE1NDciLCJzY29wZXMiOltdfQ.xjDLNzCUNH_T8FNihmHKwQQRNNY8xPZz1QTRMr3RWNQvBEMWYKCnFC9LxbPYWhWTtCzY-7h0c6HvK6QJwi2j0F3mdAYT-NHxclDZA3yEEZ2An4Yb19TfuEqjFUwQa2vZoHGva6hzaEe6GSOdcS0bOQqe49-4LBZ07BOObwW7tU4mkxyTl8ZdzUieMdzX-R8PJZw7_RPic-3r_0_nL98MDkCvjXb-kPjXIgOn-G9KZNv1eslBrVQXWn1UFr9okRifDstKEEetCNPVlwcBJ-Mtlk-_nf1QbfEITG5k9aa-TNJjhbGxBcPyhzC6b0pXyZHLhbZm9tIEd7zU0uyDGwz0sNM26eSRW1r9NGo6xOVWdjZSCwQtKa-W5fjkDh0QV06t7zOKuJYh6WKhj1monCehWOePgUvtZ7Oa2CdWMAAZ5ig4aug5CB1EOU7RyIkfjaeM2rwGbDMfcNO30IrVo0FcQzQu4l2HKLff_RbmcPWk4Eny3o4aLvtrNSyu0cPDIwd9yXoCaRdBxs6JnWAHxOU4nRZoVWSN3ZSO3ELXrVTnynqxL2C_8EyKj50i3wTfSKX7QqtZruAWmVAb-u7pdj73PIq26_l1K-PAZ_9NEWFLo27-_GWmGxmA2I8pyVv6v2wSbm5Su58p10OX2SGLX2_q93GTA0wkh6U2GSbY6PippcE';
+const MAILERLITE_GROUP_ID = '186201753529615504';
+
+const Qs = [
+  { section:"In the moment", text:"When a difficult or charged conversation arises, I typically...", dim:"presence", opts:[
+    {t:"Stay calm and grounded, even when the content is hard",s:4},
+    {t:"Usually stay calm, but I can feel myself tighten depending on the situation",s:3},
+    {t:"Get activated — it takes effort to stay regulated",s:2},
+    {t:"Tend to shut down or avoid the conversation altogether",s:1}]},
+  { section:"In the moment", text:"When someone is speaking — especially about something difficult — I...", dim:"listening", opts:[
+    {t:"Listen fully without interrupting, even when I disagree",s:4},
+    {t:"Usually listen well, but sometimes jump in before they've finished",s:3},
+    {t:"Find it hard to stay quiet when I want to respond or correct",s:2},
+    {t:"Often shift to problem-solving or advice before they're done",s:1}]},
+  { section:"In the moment", text:"When I'm in a conversation about harm or conflict, the other person would likely say...", dim:"listening", opts:[
+    {t:"That I made them feel genuinely heard and not judged",s:4},
+    {t:"That I listened, though they may have felt I had an agenda",s:3},
+    {t:"That I was fair but somewhat formal or distant",s:2},
+    {t:"That they were unsure whether I really understood their perspective",s:1}]},
+  { section:"Accountability & harm", text:"When someone has caused harm, I believe the most important first step is...", dim:"accountability", opts:[
+    {t:"Making sure they understand who was affected and how, before any consequence is decided",s:4},
+    {t:"Bringing people together to name the impact and figure out repair together",s:3},
+    {t:"Ensuring there are fair and consistent consequences in place",s:2},
+    {t:"Separating people and letting things cool before addressing it",s:1}]},
+  { section:"Accountability & harm", text:"When I have contributed to a problem or conflict, I...", dim:"accountability", opts:[
+    {t:"Acknowledge my part, name it directly, and take steps to repair it",s:4},
+    {t:"Acknowledge it if asked, but don't always bring it up myself",s:3},
+    {t:"Apologize quickly and try to move past it",s:2},
+    {t:"Find it difficult to acknowledge my role without feeling defensive",s:1}]},
+  { section:"Accountability & harm", text:"When someone apologizes to me, I...", dim:"relationship", opts:[
+    {t:"Receive it genuinely and acknowledge it, even if I still have feelings about what happened",s:4},
+    {t:"Accept it, though I may need time before the relationship truly shifts",s:3},
+    {t:"Accept it outwardly, but remain guarded",s:2},
+    {t:"Struggle to receive apologies — I'm not sure they mean much",s:1}]},
+  { section:"Accountability & harm", text:"When someone causes harm repeatedly, my response is to...", dim:"accountability", opts:[
+    {t:"Explore what's driving the behavior and address the root, not just the symptom",s:4},
+    {t:"Increase consequences while still trying to understand the context",s:3},
+    {t:"Apply stronger consequences — repeated harm needs a stronger response",s:2},
+    {t:"Remove the person from the situation until things stabilize",s:1}]},
+  { section:"Relationships & community", text:"I actively invest in relationships with the people I work alongside or serve...", dim:"relationship", opts:[
+    {t:"Consistently — I see relationship as the foundation of everything else",s:4},
+    {t:"When time allows, but it often gets deprioritized",s:3},
+    {t:"Mostly in formal or structured settings",s:2},
+    {t:"Rarely — I focus on tasks and outcomes more than connection",s:1}]},
+  { section:"Relationships & community", text:"When co-creating agreements, plans, or solutions with others, I...", dim:"collaboration", opts:[
+    {t:"Actively involve the people affected — their voice shapes the outcome",s:4},
+    {t:"Consult people before deciding, but usually hold the final call myself",s:3},
+    {t:"Share decisions when practical, but default to my own judgment",s:2},
+    {t:"Usually make the call and communicate it — collaboration can slow things down",s:1}]},
+  { section:"Relationships & community", text:"I consider the existing relationship I have with someone when navigating a conflict with them...", dim:"relationship", opts:[
+    {t:"Always — the relational history is essential context for how I approach things",s:4},
+    {t:"Usually — I try to account for it even if I don't always name it",s:3},
+    {t:"Sometimes — I try to treat everyone the same regardless of history",s:2},
+    {t:"Rarely — I try to stay as neutral and consistent as possible",s:1}]},
+  { section:"Culture & systems", text:"In the community or organization I'm part of, conflict is generally treated as...", dim:"culture", opts:[
+    {t:"Information — a sign of unmet needs or broken trust worth exploring",s:4},
+    {t:"A natural part of community life that requires honest dialogue",s:3},
+    {t:"Something to address when it becomes a problem, but not proactively",s:2},
+    {t:"A disruption to be managed, usually by whoever holds authority",s:1}]},
+  { section:"Culture & systems", text:"In my community or workplace, people who raise concerns or name harm are typically...", dim:"culture", opts:[
+    {t:"Supported — naming harm is seen as a contribution to the community",s:4},
+    {t:"Heard, though the process isn't always clear or consistent",s:3},
+    {t:"Tolerated, but often seen as difficult or causing trouble",s:2},
+    {t:"Sometimes viewed as the problem themselves",s:1}]},
+  { section:"Culture & systems", text:"Power and decision-making in the community or organization I'm part of...", dim:"equity", opts:[
+    {t:"Are shared where possible — transparency is the norm",s:4},
+    {t:"Involve some input from community members, but leaders hold most decisions",s:3},
+    {t:"Are mostly centralized — leaders decide and communicate downward",s:2},
+    {t:"Rarely include the people most affected by the decisions",s:1}]},
+  { section:"Culture & systems", text:"Policies and agreements in my community or organization...", dim:"culture", opts:[
+    {t:"Are co-created with the people they affect and reflect shared values",s:4},
+    {t:"Exist, but people don't always feel ownership over them",s:3},
+    {t:"Focus heavily on compliance, consequences, and documentation",s:2},
+    {t:"Feel inconsistently applied or unclear to most people",s:1}]},
+  { section:"Growth & reflection", text:"I have invited someone I trust to observe my practice and offer honest feedback...", dim:"growth", opts:[
+    {t:"Yes, more than once — I actively seek this kind of reflective accountability",s:4},
+    {t:"Once or twice — it feels useful but vulnerable",s:3},
+    {t:"Not formally, though I talk with colleagues about my work",s:2},
+    {t:"Not yet — I'm not sure I'm ready for that level of observation",s:1}]},
+  { section:"Growth & reflection", text:"When things get difficult or beyond my skill level, I...", dim:"growth", opts:[
+    {t:"Seek support and know when to bring someone else in",s:4},
+    {t:"Usually manage on my own, but ask for help when things escalate",s:3},
+    {t:"Try to handle it myself — asking for help feels like admitting failure",s:2},
+    {t:"Often feel unsure whether to handle it alone or reach out",s:1}]},
+  { section:"Growth & reflection", text:"After a difficult interaction or restorative process, I typically...", dim:"growth", opts:[
+    {t:"Reflect on what worked, what didn't, and what I want to carry forward",s:4},
+    {t:"Debrief when something didn't go well, but not always when it did",s:3},
+    {t:"Move on and focus on what's next",s:2},
+    {t:"Feel relief it's over — reflection feels like reopening something",s:1}]},
+  { section:"Communication culture", text:"In my community or workplace, emotions that arise during conflict are typically...", dim:"culture", opts:[
+    {t:"Welcomed as information — feelings are data, not disruptions",s:4},
+    {t:"Acknowledged, but people are encouraged to keep it professional",s:3},
+    {t:"Tolerated, but often seen as making things harder",s:2},
+    {t:"Suppressed — showing emotion tends to undermine credibility",s:1}]},
+  { section:"Communication culture", text:"Feedback in the community or organization I'm part of is typically...", dim:"culture", opts:[
+    {t:"Framed as mutual learning — given both directions, with care",s:4},
+    {t:"Given informally and unevenly — depends on the relationship",s:3},
+    {t:"Mostly top-down, though efforts are made to soften it",s:2},
+    {t:"Rare — people avoid giving it because it doesn't feel safe",s:1}]},
+  { section:"The bigger picture", text:"My sense of why restorative practice matters goes beyond individual interactions — I see it as...", dim:"equity", opts:[
+    {t:"A framework for undoing systemic harm and centering equity, repair, and justice",s:4},
+    {t:"A more humane alternative to punitive systems that don't work",s:3},
+    {t:"A set of helpful skills for managing conflict and building relationships",s:2},
+    {t:"Something I'm still learning — I'm not sure how far it extends",s:1}]}
+];
+
+const DIMS = {
+  presence:"Regulated presence", listening:"Deep listening",
+  accountability:"Accountability lens", relationship:"Relational investment",
+  collaboration:"Collaborative practice", culture:"Community culture",
+  equity:"Equity & justice framing", growth:"Reflective growth"
+};
+
+let answers = new Array(Qs.length).fill(null);
+let cur = 0;
+let scores = {};
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function startQuiz() { showPanel('panel-quiz'); renderQ(); }
+
+function renderQ() {
+  const q = Qs[cur];
+  const pct = Math.round((cur / Qs.length) * 100);
+  document.getElementById('prog-label').textContent = `Question ${cur+1} of ${Qs.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('q-area').innerHTML = `
+    <div class="fade-in">
+      <div class="sec-tag">${q.section}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="opts" id="opts">
+        ${q.opts.map((o,i) => `
+          <div class="opt${answers[cur]===i?' sel':''}" onclick="pick(${i})">
+            <div class="radio"><div class="radio-dot"></div></div>
+            <div class="opt-text">${o.t}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('btn-back').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = answers[cur] === null;
+  document.getElementById('btn-next').textContent = cur === Qs.length-1 ? 'See my results →' : 'Next →';
+}
+
+function pick(i) {
+  answers[cur] = i;
+  document.querySelectorAll('.opt').forEach((el,idx) => el.classList.toggle('sel', idx===i));
+  document.getElementById('btn-next').disabled = false;
+}
+
+function go(dir) {
+  if (dir === 1 && cur === Qs.length-1) { calcScores(); showPanel('panel-gate'); return; }
+  cur = Math.max(0, Math.min(Qs.length-1, cur+dir));
+  renderQ();
+}
+
+function calcScores() {
+  const total = answers.reduce((sum,a,qi) => a!==null ? sum+Qs[qi].opts[a].s : sum, 0);
+  const max = Qs.length * 4;
+  const pct = Math.round((total/max)*100);
+  const dimTotals = {}, dimCounts = {};
+  Qs.forEach((q,qi) => {
+    if (answers[qi]!==null) {
+      dimTotals[q.dim] = (dimTotals[q.dim]||0) + Qs[qi].opts[answers[qi]].s;
+      dimCounts[q.dim] = (dimCounts[q.dim]||0) + 1;
+    }
+  });
+  scores = { pct, dimTotals, dimCounts };
+}
+
+async function submitGate() {
+  const name = document.getElementById('gate-name').value.trim();
+  const email = document.getElementById('gate-email').value.trim();
+  const errEl = document.getElementById('gate-error');
+  const btn = document.getElementById('btn-gate');
+  errEl.textContent = '';
+  if (!email || !email.includes('@')) { errEl.textContent = 'Please enter a valid email address.'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Adding you to the list...';
+  try {
+    const res = await fetch('https://connect.mailerlite.com/api/subscribers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${MAILERLITE_API_KEY}`, 'Accept': 'application/json' },
+      body: JSON.stringify({ email, fields: { name: name || '' }, groups: [MAILERLITE_GROUP_ID] })
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      if (data?.message?.toLowerCase().includes('already')) {
+        showResults();
+      } else {
+        errEl.textContent = 'Something went wrong. Please try again.';
+        btn.disabled = false;
+        btn.textContent = 'See my results →';
+      }
+    } else {
+      showResults();
+    }
+  } catch(e) {
+    errEl.textContent = 'Connection error. Please try again or skip below.';
+    btn.disabled = false;
+    btn.textContent = 'See my results →';
+  }
+}
+
+function skipGate() { showResults(); }
+
+function getProfile(pct) {
+  if (pct >= 83) return { label:"Deeply restorative", color:"#027a7f", bg:"#e6f7f7", bar:"#03989e",
+    desc:"Your values, instincts, and practice are deeply aligned with restorative philosophy. You understand accountability as relational, conflict as information, and community as something that requires active tending.",
+    edge:"You may be ready to formalize and share this knowledge — through facilitation, teaching, or mentoring others who are earlier in the journey.",
+    next:"Your growing edge: translating your instincts into structured, repeatable practices that hold up in resistant or high-stakes environments." };
+  if (pct >= 65) return { label:"Emerging restorative practitioner", color:"#0F6E56", bg:"#e1f5ee", bar:"#1D9E75",
+    desc:"You have a strong restorative orientation and many of the core values already in place. In some areas your practice is deeply rooted; in others you're still developing fluency or confidence.",
+    edge:"You're at the stage where deepening your skills and building concrete language for what you already intuit will accelerate your growth significantly.",
+    next:"Your growing edge: building the vocabulary and frameworks that help you bring others along — not just doing the work, but naming and teaching it." };
+  if (pct >= 45) return { label:"Restoratively curious", color:"#854F0B", bg:"#faeeda", bar:"#EF9F27",
+    desc:"You're drawn to relational approaches and sense that traditional punitive models don't fully work — but you may still default to familiar patterns under pressure, or feel uncertain how to apply restorative thinking in complex situations.",
+    edge:"Your curiosity is the entry point. What you need now is concrete language, tools, and practice — not more theory.",
+    next:"Your growing edge: moving from instinct to skill, so your restorative values can show up consistently, even when things are hard." };
+  return { label:"Beginning the restorative journey", color:"#993C1D", bg:"#faece7", bar:"#D85A30",
+    desc:"You may be newer to restorative thinking, or carry a framework shaped more by traditional accountability, authority, or conflict-avoidance. That's not a flaw — it's a starting place.",
+    edge:"Restorative practice often asks us to unlearn before we relearn. The willingness to take this quiz is already a step toward something new.",
+    next:"Your growing edge: curiosity and openness. Everything else can be built from here." };
+}
+
+function showResults() {
+  const { pct, dimTotals, dimCounts } = scores;
+  const p = getProfile(pct);
+  document.getElementById('res-badge').textContent = p.label;
+  document.getElementById('res-badge').style.cssText = `background:${p.bg};color:${p.color}`;
+  document.getElementById('res-desc').textContent = p.desc;
+  document.getElementById('res-pct-label').textContent = pct + '%';
+  document.getElementById('res-bar').style.background = p.bar;
+  document.getElementById('res-edge').textContent = p.edge;
+  document.getElementById('res-next').textContent = p.next;
+  document.getElementById('dim-grid').innerHTML = Object.entries(DIMS).map(([k,label]) => {
+    const raw = dimTotals[k]||0, cnt = dimCounts[k]||1;
+    const dpct = Math.round((raw/(cnt*4))*100);
+    return `<div class="dim-card"><div class="dim-label">${label}</div><div class="dim-val">${dpct}%</div></div>`;
+  }).join('');
+  showPanel('panel-results');
+  setTimeout(() => { const f = document.getElementById('res-bar'); if(f) f.style.width = pct+'%'; }, 150);
+}
+
+function downloadResults() {
+  const { pct, dimTotals, dimCounts } = scores;
+  const p = getProfile(pct);
+  const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const dimRows = Object.entries(DIMS).map(([k, label]) => {
+    const raw = dimTotals[k] || 0;
+    const cnt = dimCounts[k] || 1;
+    const dpct = Math.round((raw / (cnt * 4)) * 100);
+    const barColor = dpct >= 75 ? '#1D9E75' : dpct >= 50 ? '#03989e' : dpct >= 30 ? '#EF9F27' : '#D85A30';
+    return `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span style="font-size:13px;color:#2a2a3e;font-weight:500;">${label}</span>
+          <span style="font-size:13px;font-weight:700;color:${barColor}">${dpct}%</span>
+        </div>
+        <div style="height:7px;background:#eee;border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${dpct}%;background:${barColor};border-radius:4px;"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>How Restorative Are You? — My Results</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Livvic:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Livvic', -apple-system, BlinkMacSystemFont, sans-serif; background: white; color: #1a1a2e; padding: 2.5rem 2rem; max-width: 620px; margin: 0 auto; }
+  @media print {
+    body { padding: 1.5rem; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:2px solid #e6f7f7;">
+    <div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#03989e;margin-bottom:6px;">Casting Circles LLC</div>
+      <div style="font-size:22px;font-weight:700;color:#1a1a2e;line-height:1.2;">How Restorative Are You?</div>
+      <div style="font-size:13px;color:#8a8a9a;margin-top:4px;">Personal Results Summary</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:11px;color:#aaa;">${date}</div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px;">castingcircles.com</div>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div style="background:${p.bg};border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${p.color};margin-bottom:6px;">Your profile</div>
+    <div style="font-size:22px;font-weight:700;color:${p.color};margin-bottom:0.5rem;">${p.label}</div>
+    <p style="font-size:14px;color:#3a3a4e;line-height:1.7;">${p.desc}</p>
+  </div>
+
+  <!-- Score bar -->
+  <div style="margin-bottom:1.5rem;">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8a8a9a;margin-bottom:8px;">
+      <span>Overall restorative score</span><span style="font-weight:700;color:${p.color}">${pct}%</span>
+    </div>
+    <div style="height:10px;background:#eee;border-radius:5px;overflow:hidden;">
+      <div style="height:100%;width:${pct}%;background:${p.bar};border-radius:5px;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#ccc;margin-top:4px;">
+      <span>0%</span><span>50%</span><span>100%</span>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div style="height:1px;background:#f0edf6;margin-bottom:1.5rem;"></div>
+
+  <!-- Dimension breakdown -->
+  <div style="margin-bottom:1.5rem;">
+    <div style="font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.06em;">Dimension breakdown</div>
+    ${dimRows}
+  </div>
+
+  <!-- Divider -->
+  <div style="height:1px;background:#f0edf6;margin-bottom:1.5rem;"></div>
+
+  <!-- Growth edge -->
+  <div style="margin-bottom:1.5rem;">
+    <div style="font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:0.5rem;">Your growing edge</div>
+    <p style="font-size:14px;color:#3a3a4e;line-height:1.7;">${p.edge}</p>
+  </div>
+  <div style="margin-bottom:1.5rem;">
+    <div style="font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:0.5rem;">Where to focus next</div>
+    <p style="font-size:14px;color:#3a3a4e;line-height:1.7;">${p.next}</p>
+  </div>
+
+  <!-- Footer -->
+  <div style="background:#f4fafa;border-radius:10px;padding:1rem 1.25rem;margin-top:1.5rem;" class="no-print">
+    <p style="font-size:13px;color:#5a5a72;line-height:1.6;">Want to go deeper? The <strong>Introduction to Restorative Justice Practices</strong> workshop is a full-day, CEU-eligible training — next session June 20, 2026. <a href="https://castingcircles.com/RJP" style="color:#03989e;font-weight:600;">Learn more →</a></p>
+  </div>
+
+  <div style="text-align:center;margin-top:2rem;" class="no-print">
+    <button onclick="window.print()" style="padding:10px 24px;background:#03989e;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Print / Save as PDF</button>
+  </div>
+
+  <div style="text-align:center;margin-top:1.5rem;padding-top:1rem;border-top:1px solid #f0edf6;">
+    <p style="font-size:11px;color:#aaa;">Generated by Casting Circles LLC · castingcircles.com · Maria Scarangella, LMSW</p>
+  </div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+function retake() {
+  answers = new Array(Qs.length).fill(null);
+  cur = 0;
+  showPanel('panel-intro');
+}
+</script>
+</body>
+</html>
